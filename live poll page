@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#af2cff" />
+  <title>Live Poll Maker — Slideasy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --ss-brand: #af2cff;
+      --ss-brand-hover: #9420e0;
+      --ss-brand-light: #f3e6ff;
+      --ss-brand-dark: #6b1aa0;
+      --ss-accent: #ff6b9d;
+      --ss-text: #1a1a2e;
+      --ss-text-muted: #6b6b85;
+      --ss-text-subtle: #9b9bb0;
+      --ss-bg: #ffffff;
+      --ss-bg-alt: #faf7ff;
+      --ss-bg-muted: #f5f3fa;
+      --ss-border: #e8e6f0;
+      --ss-border-strong: #d1cee0;
+      --ss-radius-card: 16px;
+      --ss-radius-pill: 999px;
+      --ss-shadow-card: 0 4px 12px rgba(26,26,46,0.08);
+      --ss-shadow-card-hover: 0 12px 32px rgba(175,44,255,0.15);
+      --ss-shadow-button: 0 8px 24px rgba(175,44,255,0.25);
+      --ss-font-display: "Poppins", system-ui, -apple-system, sans-serif;
+      --ss-font-body: "Inter", system-ui, -apple-system, sans-serif;
+      --ss-container: 1200px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--ss-font-body);
+      color: var(--ss-text);
+      background: var(--ss-bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .container { max-width: var(--ss-container); margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-family: var(--ss-font-display); color: var(--ss-text); letter-spacing: -0.02em; }
+    h1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; }
+    h2 { font-size: clamp(1.875rem, 4vw, 3rem); font-weight: 700; line-height: 1.2; }
+    h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.25; }
+    p { color: var(--ss-text-muted); line-height: 1.7; }
+    .lead { font-size: 1.125rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 32px;
+      border-radius: var(--ss-radius-pill);
+      font-family: var(--ss-font-display); font-weight: 700; font-size: 1.0625rem;
+      transition: all 200ms ease;
+      background: var(--ss-brand); color: #fff;
+      box-shadow: var(--ss-shadow-button);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: var(--ss-brand-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(175,44,255,0.35);
+    }
+    .btn svg { width: 18px; height: 18px; }
+    .btn-secondary {
+      background: #fff; color: var(--ss-text);
+      border: 1.5px solid var(--ss-border-strong);
+      box-shadow: none;
+    }
+    .btn-secondary:hover {
+      background: #fff; color: var(--ss-brand);
+      border-color: var(--ss-brand);
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      position: relative;
+      padding: 120px 0 60px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(175,44,255,0.15), transparent 60%),
+        radial-gradient(circle at 80% 40%, rgba(255,107,157,0.12), transparent 50%),
+        radial-gradient(circle at 20% 40%, rgba(175,44,255,0.10), transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+    .hero .container { position: relative; z-index: 1; }
+    .hero h1 { max-width: 980px; margin: 0 auto 28px; }
+    .hero h1 .accent { color: var(--ss-brand); }
+    .hero p { max-width: 720px; margin: 0 auto 36px; font-size: 1.1875rem; }
+
+    .hero-orbs { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .orb {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      animation: orbFloat 6s ease-in-out infinite;
+    }
+    .orb.o1 { top: 22%; left: 8%; background: var(--ss-brand); animation-delay: 0s; }
+    .orb.o2 { top: 55%; left: 4%; background: var(--ss-accent); width: 8px; height: 8px; animation-delay: 1.5s; }
+    .orb.o3 { top: 30%; right: 7%; background: var(--ss-accent); animation-delay: 0.5s; }
+    .orb.o4 { top: 65%; right: 10%; background: var(--ss-brand); width: 16px; height: 16px; animation-delay: 2s; }
+    .orb.o5 { top: 78%; left: 18%; background: var(--ss-brand); width: 6px; height: 6px; animation-delay: 1s; }
+    .orb.o6 { top: 18%; right: 22%; background: var(--ss-brand); width: 6px; height: 6px; animation-delay: 2.5s; }
+    @keyframes orbFloat { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-20px); opacity: 1; } }
+
+    /* ==================== HERO DEMO VISUAL ==================== */
+    .hero-demo {
+      padding: 60px 0 100px;
+      position: relative;
+    }
+    .demo-stage-wrap {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+    .demo-stage-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0 -40px;
+      background:
+        radial-gradient(ellipse at 50% 60%, rgba(175,44,255,0.25), transparent 60%),
+        radial-gradient(ellipse at 20% 80%, rgba(255,107,157,0.18), transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(175,44,255,0.15), transparent 50%);
+      filter: blur(40px);
+      z-index: 0;
+    }
+    .demo-stage {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 0;
+      align-items: center;
+    }
+
+    /* Phone mockups (left and right) */
+    .phone {
+      background: #1a1a2e;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 30px 70px rgba(26,26,46,0.25);
+      position: relative;
+      width: 220px;
+      animation: phoneFloat 5s ease-in-out infinite;
+    }
+    .phone.left { transform: rotate(-6deg); animation-delay: 0s; }
+    .phone.right { transform: rotate(6deg); animation-delay: 1.5s; }
+    @keyframes phoneFloat {
+      0%, 100% { transform: rotate(var(--rot, 0deg)) translateY(0); }
+      50% { transform: rotate(var(--rot, 0deg)) translateY(-10px); }
+    }
+    .phone.left { --rot: -6deg; }
+    .phone.right { --rot: 6deg; }
+    .phone-screen {
+      background: #fff;
+      border-radius: 26px;
+      padding: 16px;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+    .phone-notch {
+      position: absolute;
+      top: 8px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 4px;
+      background: #1a1a2e;
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    /* Phone left content - Joining */
+    .ps-join { padding-top: 20px; text-align: center; }
+    .ps-join-label {
+      font-size: 0.625rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ss-text-subtle);
+      margin-bottom: 8px;
+    }
+    .ps-join-url {
+      font-family: var(--ss-font-display);
+      font-weight: 700; font-size: 0.875rem;
+      color: var(--ss-text);
+      margin-bottom: 20px;
+    }
+    .ps-qr {
+      width: 130px; height: 130px;
+      margin: 0 auto 18px;
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+    }
+    .ps-qr span { background: var(--ss-text); border-radius: 1px; }
+    .ps-qr span:nth-child(3n) { background: transparent; }
+    .ps-qr span:nth-child(7n) { background: var(--ss-brand); }
+    .ps-code {
+      font-family: var(--ss-font-display);
+      font-weight: 800; font-size: 1.625rem;
+      color: var(--ss-brand);
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+    }
+    .ps-code-label {
+      font-size: 0.6875rem;
+      color: var(--ss-text-subtle);
+      font-weight: 500;
+    }
+
+    /* Phone right content - Voting */
+    .ps-vote { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
+    .ps-vote-q {
+      font-family: var(--ss-font-display);
+      font-weight: 700; font-size: 0.8125rem;
+      color: var(--ss-text);
+      line-height: 1.3;
+      padding: 0 4px 12px;
+      border-bottom: 1px solid var(--ss-border);
+      margin-bottom: 8px;
+    }
+    .ps-vote-opt {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--ss-bg-alt);
+      border: 1.5px solid var(--ss-border);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .ps-vote-opt.tap {
+      background: var(--ss-brand);
+      color: #fff;
+      border-color: var(--ss-brand);
+      animation: tapPulse 2s ease-in-out infinite;
+    }
+    @keyframes tapPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(175,44,255,0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(175,44,255,0); }
+    }
+    .ps-vote-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ss-border-strong);
+      flex-shrink: 0;
+    }
+    .ps-vote-opt.tap .ps-vote-dot {
+      border-color: #fff;
+      background: #fff;
+    }
+
+    /* Laptop (center) */
+    .laptop-wrap {
+      position: relative;
+      margin: 0 -20px;
+      z-index: 2;
+    }
+    .laptop {
+      background: #fff;
+      border-radius: 16px 16px 6px 6px;
+      box-shadow: 0 40px 100px rgba(26,26,46,0.22), 0 0 0 1px var(--ss-border);
+      overflow: hidden;
+      position: relative;
+    }
+    .laptop-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 12px 16px;
+      background: var(--ss-bg-alt);
+      border-bottom: 1px solid var(--ss-border);
+    }
+    .laptop-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .laptop-bar .dot.r { background: #ff5f57; }
+    .laptop-bar .dot.y { background: #ffbd2e; }
+    .laptop-bar .dot.g { background: #28c941; }
+    .laptop-bar .addr {
+      margin-left: 16px;
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      border-radius: var(--ss-radius-pill);
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      color: var(--ss-text-muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .laptop-body {
+      padding: 28px;
+      background: #fff;
+      min-height: 320px;
+    }
+    .lp-poll-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .lp-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      border-radius: var(--ss-radius-pill);
+    }
+    .lp-tag .dot {
+      width: 7px; height: 7px;
+      background: var(--ss-brand); border-radius: 50%;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .lp-count {
+      font-size: 0.875rem; color: var(--ss-text-muted);
+      font-weight: 500;
+    }
+    .lp-q {
+      font-family: var(--ss-font-display);
+      font-weight: 700; font-size: 1.375rem;
+      margin-bottom: 22px;
+      color: var(--ss-text);
+    }
+    .lp-rows { display: flex; flex-direction: column; gap: 12px; }
+    .lp-row { display: flex; align-items: center; gap: 14px; }
+    .lp-label {
+      width: 110px; font-size: 0.875rem;
+      font-weight: 500; color: var(--ss-text);
+    }
+    .lp-bar-wrap {
+      flex: 1; height: 32px;
+      background: var(--ss-bg-muted);
+      border-radius: var(--ss-radius-pill);
+      overflow: hidden;
+    }
+    .lp-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ss-brand), var(--ss-accent));
+      border-radius: var(--ss-radius-pill);
+      width: 0;
+      transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lp-pct {
+      width: 48px; text-align: right;
+      font-size: 0.9375rem; font-weight: 700;
+      font-family: var(--ss-font-display);
+    }
+    .laptop-base {
+      width: 70%; height: 8px;
+      background: linear-gradient(180deg, #d1cee0, #b8b3cb);
+      margin: 0 auto;
+      border-radius: 0 0 10px 10px;
+    }
+
+    /* Connecting flow indicators */
+    .flow-line {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .flow-line.l1 {
+      top: 50%; left: 210px;
+      width: 80px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--ss-brand), transparent);
+      animation: flowL 2s ease-in-out infinite;
+    }
+    .flow-line.l2 {
+      top: 50%; right: 210px;
+      width: 80px; height: 2px;
+      background: linear-gradient(270deg, transparent, var(--ss-brand), transparent);
+      animation: flowR 2s ease-in-out infinite;
+      animation-delay: 1s;
+    }
+    @keyframes flowL { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    @keyframes flowR { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    /* Floating stat badges */
+    .stat-badge {
+      position: absolute;
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 28px rgba(26,26,46,0.12);
+      border: 1px solid var(--ss-border);
+      display: flex; align-items: center; gap: 10px;
+      animation: orbFloat 5s ease-in-out infinite;
+      z-index: 4;
+    }
+    .stat-badge.b1 { top: 30px; left: 50%; transform: translateX(-220%); animation-delay: 0.5s; }
+    .stat-badge.b2 { bottom: 30px; left: 50%; transform: translateX(120%); animation-delay: 1.5s; }
+    .stat-emoji {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--ss-brand-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .stat-text strong {
+      display: block; font-family: var(--ss-font-display);
+      font-weight: 700; font-size: 0.8125rem;
+      color: var(--ss-text); line-height: 1.2;
+    }
+    .stat-text small {
+      font-size: 0.6875rem; color: var(--ss-text-subtle);
+    }
+
+    /* ==================== INTRO ==================== */
+    .intro {
+      padding: 100px 0;
+      text-align: center;
+      background: var(--ss-bg-alt);
+      position: relative;
+    }
+    .intro h2 { max-width: 900px; margin: 0 auto 24px; }
+    .intro p { max-width: 760px; margin: 0 auto; font-size: 1.125rem; }
+
+    /* ==================== FEATURE BLOCKS ==================== */
+    .feature-block { padding: 120px 0; position: relative; }
+    .feature-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .feature-grid.reverse .feature-text { order: 2; }
+    .feature-grid.reverse .feature-visual { order: 1; }
+    .feature-text h3 { margin-bottom: 20px; }
+    .feature-text p { font-size: 1.0625rem; max-width: 520px; }
+
+    /* Take control - settings */
+    .ctrl-card {
+      background: #fff;
+      border-radius: 24px;
+      border: 1px solid var(--ss-border);
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(175,44,255,0.14);
+      position: relative;
+    }
+    .ctrl-card::before {
+      content: ""; position: absolute; inset: -30px;
+      background: radial-gradient(circle, rgba(175,44,255,0.10), transparent 70%);
+      filter: blur(40px); z-index: -1; border-radius: 32px;
+    }
+    .ctrl-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ss-border);
+      margin-bottom: 18px;
+    }
+    .ctrl-title { font-family: var(--ss-font-display); font-weight: 700; font-size: 1.0625rem; }
+    .ctrl-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--ss-radius-pill);
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .ctrl-tag .dot { width: 6px; height: 6px; background: var(--ss-brand); border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+    .ctrl-list { display: flex; flex-direction: column; gap: 14px; }
+    .ctrl-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px;
+      background: var(--ss-bg-alt);
+      border: 1px solid var(--ss-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+    .ctrl-row:hover { border-color: var(--ss-brand-light); }
+    .ctrl-row.on { border-color: var(--ss-brand); background: linear-gradient(90deg, rgba(175,44,255,0.05), var(--ss-bg-alt)); }
+    .ctrl-label { display: flex; align-items: center; gap: 12px; font-size: 0.9375rem; font-weight: 500; color: var(--ss-text); }
+    .ctrl-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ctrl-icon svg { width: 18px; height: 18px; }
+    .toggle {
+      width: 42px; height: 24px;
+      background: var(--ss-border-strong);
+      border-radius: var(--ss-radius-pill);
+      position: relative;
+      transition: background 250ms ease;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ""; position: absolute;
+      width: 18px; height: 18px;
+      background: #fff; border-radius: 50%;
+      top: 3px; left: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: left 250ms ease;
+    }
+    .ctrl-row.on .toggle { background: var(--ss-brand); }
+    .ctrl-row.on .toggle::after { left: 21px; }
+
+    /* ==================== SEVEN WAYS ==================== */
+    .seven {
+      padding: 120px 0;
+      background: var(--ss-bg-alt);
+      position: relative;
+      overflow: hidden;
+    }
+    .seven::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 0% 30%, rgba(175,44,255,0.06), transparent 50%),
+        radial-gradient(circle at 100% 70%, rgba(255,107,157,0.05), transparent 50%);
+      pointer-events: none;
+    }
+    .seven .container { position: relative; }
+    .seven-head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+    .seven-head h3 { margin-bottom: 20px; }
+    .seven-head p { font-size: 1.0625rem; }
+
+    .showcase { position: relative; max-width: 1100px; margin: 0 auto; }
+    .showcase-counter {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-bottom: 28px;
+      font-family: var(--ss-font-display);
+    }
+    .counter-num { font-size: 1rem; font-weight: 700; color: var(--ss-brand); }
+    .counter-line {
+      width: 60px; height: 2px;
+      background: var(--ss-border-strong);
+      border-radius: 2px; overflow: hidden;
+      position: relative;
+    }
+    .counter-line::after {
+      content: ""; position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: var(--cprog, 14%);
+      background: linear-gradient(90deg, var(--ss-brand), var(--ss-accent));
+      border-radius: 2px;
+      transition: width 400ms ease;
+    }
+    .counter-total { font-size: 1rem; font-weight: 700; color: var(--ss-text-subtle); }
+    .counter-name {
+      font-size: 1.0625rem; font-weight: 700;
+      color: var(--ss-text);
+      min-width: 140px; text-align: left;
+    }
+
+    .stage {
+      position: relative;
+      background: #fff;
+      border-radius: 28px;
+      border: 1px solid var(--ss-border);
+      padding: 36px;
+      min-height: 460px;
+      box-shadow: 0 30px 80px rgba(175,44,255,0.16);
+      overflow: hidden;
+    }
+    .stage::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(175,44,255,0.06), transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(255,107,157,0.05), transparent 50%);
+      pointer-events: none;
+    }
+    .nav-arrow {
+      position: absolute; top: 50%;
+      transform: translateY(-50%);
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      box-shadow: 0 6px 20px rgba(26,26,46,0.10);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 200ms ease;
+      color: var(--ss-text);
+      z-index: 5;
+    }
+    .nav-arrow:hover {
+      background: var(--ss-brand); color: #fff;
+      border-color: var(--ss-brand);
+      box-shadow: 0 8px 24px rgba(175,44,255,0.30);
+    }
+    .nav-arrow.prev { left: -26px; }
+    .nav-arrow.next { right: -26px; }
+    .nav-arrow svg { width: 22px; height: 22px; }
+
+    .demo {
+      position: absolute;
+      inset: 36px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(40px);
+      transition: opacity 400ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 400ms;
+    }
+    .demo.active { opacity: 1; visibility: visible; transform: translateX(0); }
+    .demo-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ss-border);
+      margin-bottom: 22px;
+    }
+    .demo-q { font-family: var(--ss-font-display); font-weight: 700; font-size: 1.125rem; }
+    .demo-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px;
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      font-size: 0.6875rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      border-radius: var(--ss-radius-pill);
+    }
+    .demo-live .dot { width: 6px; height: 6px; background: var(--ss-brand); border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+
+    .pills {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 10px;
+      margin-top: 32px;
+    }
+    .pill {
+      padding: 10px 18px;
+      border-radius: var(--ss-radius-pill);
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      font-family: var(--ss-font-display);
+      font-weight: 600; font-size: 0.875rem;
+      color: var(--ss-text-muted);
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+    .pill:hover { border-color: var(--ss-brand-light); color: var(--ss-brand); transform: translateY(-2px); }
+    .pill.active {
+      background: linear-gradient(135deg, var(--ss-brand), var(--ss-brand-dark));
+      color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(175,44,255,0.30);
+    }
+
+    /* === Demo 1: Word Clouds === */
+    .wc-canvas { position: relative; width: 100%; height: 340px; }
+    .wc-word {
+      position: absolute;
+      font-family: var(--ss-font-display); font-weight: 700;
+      animation: wcFloat 5s ease-in-out infinite;
+    }
+    @keyframes wcFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.95; }
+      50% { transform: translateY(-8px) scale(1.04); opacity: 1; }
+    }
+
+    /* === Demo 2: Multiple Choice === */
+    .mc-list { display: flex; flex-direction: column; gap: 14px; }
+    .mc-opt {
+      background: #fff;
+      border: 1.5px solid var(--ss-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 16px;
+      position: relative; overflow: hidden;
+    }
+    .mc-opt.lead { border-color: var(--ss-brand); }
+    .mc-opt::before {
+      content: ""; position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: var(--w, 0%);
+      background: linear-gradient(90deg, rgba(175,44,255,0.10), rgba(255,107,157,0.08));
+      z-index: 0; transition: width 1s ease;
+    }
+    .mc-letter {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--ss-bg-alt); color: var(--ss-brand);
+      font-family: var(--ss-font-display); font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1; flex-shrink: 0;
+    }
+    .mc-opt.lead .mc-letter { background: var(--ss-brand); color: #fff; }
+    .mc-label { flex: 1; font-size: 0.9375rem; font-weight: 500; position: relative; z-index: 1; }
+    .mc-pct { font-family: var(--ss-font-display); font-weight: 700; font-size: 1rem; position: relative; z-index: 1; }
+
+    /* === Demo 3: Open Text === */
+    .ot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ot-card {
+      background: #fff; border: 1px solid var(--ss-border);
+      border-radius: 12px; padding: 14px 16px;
+      animation: fadeInUp 600ms ease forwards;
+      opacity: 0;
+    }
+    .ot-card:nth-child(1) { animation-delay: 0.1s; }
+    .ot-card:nth-child(2) { animation-delay: 0.25s; }
+    .ot-card:nth-child(3) { animation-delay: 0.4s; }
+    .ot-card:nth-child(4) { animation-delay: 0.55s; }
+    .ot-card:nth-child(5) { animation-delay: 0.7s; }
+    .ot-card:nth-child(6) { animation-delay: 0.85s; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .ot-text { font-size: 0.875rem; color: var(--ss-text); line-height: 1.5; margin-bottom: 8px; }
+    .ot-meta { font-size: 0.75rem; color: var(--ss-text-subtle); display: flex; justify-content: space-between; }
+    .ot-meta .heart { color: var(--ss-brand); }
+
+    /* === Demo 4: Image Choice === */
+    .ic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .ic-card {
+      background: #fff; border: 2px solid var(--ss-border);
+      border-radius: 12px; padding: 10px;
+      transition: all 250ms ease;
+    }
+    .ic-card.win { border-color: var(--ss-brand); }
+    .ic-img {
+      aspect-ratio: 1; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px; margin-bottom: 10px;
+    }
+    .ic-img.a { background: linear-gradient(135deg, #ffd6e7, #f3e6ff); }
+    .ic-img.b { background: linear-gradient(135deg, #e1d2ff, #fff); }
+    .ic-img.c { background: linear-gradient(135deg, #ffe4f1, #fbe6ff); }
+    .ic-img.d { background: linear-gradient(135deg, #f0e3ff, #ffe9f5); }
+    .ic-bar-wrap { height: 6px; background: var(--ss-bg-muted); border-radius: var(--ss-radius-pill); overflow: hidden; margin-bottom: 6px; }
+    .ic-bar { height: 100%; background: linear-gradient(90deg, var(--ss-brand), var(--ss-accent)); width: var(--w); border-radius: var(--ss-radius-pill); }
+    .ic-count { font-size: 0.8125rem; font-weight: 600; color: var(--ss-text-muted); text-align: right; }
+
+    /* === Demo 5: Sliders === */
+    .sl-block { padding: 12px 8px; }
+    .sl-scale { position: relative; height: 56px; margin: 24px 0 8px; }
+    .sl-track {
+      position: absolute; top: 50%; left: 0; right: 0;
+      height: 10px; transform: translateY(-50%);
+      background: linear-gradient(90deg, var(--ss-bg-muted), var(--ss-brand-light), var(--ss-brand-light), var(--ss-brand));
+      border-radius: var(--ss-radius-pill);
+    }
+    .sl-thumb {
+      position: absolute; top: 50%;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--ss-brand);
+      box-shadow: 0 4px 14px rgba(175,44,255,0.28);
+      transform: translate(-50%, -50%);
+      transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sl-marks { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); display: flex; justify-content: space-between; padding: 0 4px; pointer-events: none; }
+    .sl-marks span { width: 2px; height: 14px; background: rgba(255,255,255,0.6); border-radius: 1px; }
+    .sl-labels { display: flex; justify-content: space-between; margin: 6px 0 24px; font-size: 0.8125rem; color: var(--ss-text-muted); }
+    .sl-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .sl-stat-card { background: var(--ss-bg-alt); border-radius: 14px; padding: 18px; }
+    .sl-stat-label { font-size: 0.75rem; color: var(--ss-text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 6px; }
+    .sl-stat-val { font-family: var(--ss-font-display); font-weight: 800; font-size: 1.875rem; color: var(--ss-brand); letter-spacing: -0.02em; }
+    .sl-bars { display: flex; align-items: flex-end; gap: 4px; height: 36px; }
+    .sl-bars span { flex: 1; background: var(--ss-brand-light); border-radius: 3px; animation: slBarRise 1.4s ease forwards; transform-origin: bottom; transform: scaleY(0); }
+    .sl-bars span:nth-child(1) { animation-delay: 0.1s; }
+    .sl-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .sl-bars span:nth-child(3) { animation-delay: 0.26s; }
+    .sl-bars span:nth-child(4) { animation-delay: 0.34s; }
+    .sl-bars span:nth-child(5) { animation-delay: 0.42s; }
+    .sl-bars span:nth-child(6) { animation-delay: 0.50s; }
+    .sl-bars span:nth-child(7) { animation-delay: 0.58s; }
+    .sl-bars span:nth-child(8) { animation-delay: 0.66s; }
+    .sl-bars span.tall { background: var(--ss-brand); }
+    @keyframes slBarRise { to { transform: scaleY(1); } }
+
+    /* === Demo 6: Static Slides === */
+    .ss-slide {
+      background: #fff; border-radius: 16px;
+      border: 1px solid var(--ss-border);
+      padding: 40px; height: 100%;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .ss-slide::before {
+      content: ""; position: absolute;
+      top: -50px; right: -50px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(175,44,255,0.15), transparent 70%);
+    }
+    .ss-page-num { position: absolute; top: 20px; right: 24px; font-family: var(--ss-font-display); font-weight: 700; font-size: 0.875rem; color: var(--ss-text-subtle); }
+    .ss-eyebrow {
+      display: inline-block;
+      padding: 6px 14px; border-radius: var(--ss-radius-pill);
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      align-self: flex-start;
+      position: relative; z-index: 1;
+    }
+    .ss-title {
+      font-family: var(--ss-font-display); font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15;
+      max-width: 480px; margin-bottom: 16px;
+      position: relative; z-index: 1;
+    }
+    .ss-title strong { color: var(--ss-brand); }
+    .ss-body { font-size: 1rem; color: var(--ss-text-muted); max-width: 460px; line-height: 1.6; position: relative; z-index: 1; }
+
+    /* === Demo 7: Q&A === */
+    .qa-list { display: flex; flex-direction: column; gap: 12px; }
+    .qa-item {
+      background: #fff; border: 1px solid var(--ss-border);
+      border-radius: 12px; padding: 16px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .qa-item.top { border-color: var(--ss-brand); background: linear-gradient(135deg, rgba(175,44,255,0.04), #fff); }
+    .qa-votes {
+      display: flex; flex-direction: column; align-items: center;
+      flex-shrink: 0; padding: 6px 10px;
+      background: var(--ss-bg-alt); border-radius: 10px;
+      min-width: 48px;
+    }
+    .qa-item.top .qa-votes { background: var(--ss-brand-light); }
+    .qa-votes svg { width: 14px; height: 14px; color: var(--ss-brand); }
+    .qa-votes strong { font-family: var(--ss-font-display); font-weight: 700; font-size: 1rem; color: var(--ss-text); line-height: 1; margin-top: 2px; }
+    .qa-text { flex: 1; }
+    .qa-text p { font-size: 0.875rem; color: var(--ss-text); line-height: 1.5; margin-bottom: 4px; }
+    .qa-meta { font-size: 0.75rem; color: var(--ss-text-subtle); }
+
+    /* ==================== EASILY SHARE ==================== */
+    .share-stack { position: relative; }
+    .share-card, .dash-card {
+      background: #fff; border-radius: 20px;
+      border: 1px solid var(--ss-border);
+      box-shadow: 0 20px 60px rgba(175,44,255,0.14);
+    }
+    .share-card {
+      padding: 22px;
+      display: flex; align-items: center; gap: 18px;
+      position: relative; z-index: 2;
+      max-width: 360px;
+      margin-bottom: -28px; margin-left: -8px;
+    }
+    .share-qr {
+      width: 80px; height: 80px;
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .share-qr span { background: var(--ss-text); border-radius: 1px; }
+    .share-qr span:nth-child(3n) { background: transparent; }
+    .share-qr span:nth-child(5n) { background: var(--ss-brand); }
+    .share-info small { display: block; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ss-text-subtle); margin-bottom: 6px; }
+    .share-link { display: flex; align-items: center; gap: 6px; font-family: var(--ss-font-display); font-weight: 700; font-size: 1rem; color: var(--ss-text); margin-bottom: 4px; }
+    .share-code { font-family: var(--ss-font-display); font-weight: 800; font-size: 1.5rem; color: var(--ss-brand); letter-spacing: 0.08em; }
+    .dash-card { padding: 24px; position: relative; z-index: 1; margin-left: 40px; }
+    .dash-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--ss-border); margin-bottom: 16px; }
+    .dash-title { font-family: var(--ss-font-display); font-weight: 700; font-size: 0.9375rem; }
+    .dash-counter { padding: 4px 12px; background: var(--ss-brand-light); color: var(--ss-brand); font-size: 0.75rem; font-weight: 700; border-radius: var(--ss-radius-pill); display: inline-flex; align-items: center; gap: 6px; }
+    .dash-counter .dot { width: 6px; height: 6px; background: var(--ss-brand); border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+    .dash-rows { display: flex; flex-direction: column; gap: 10px; }
+    .dash-row { display: flex; align-items: center; gap: 12px; }
+    .dash-label { width: 90px; font-size: 0.8125rem; font-weight: 500; }
+    .dash-bar-wrap { flex: 1; height: 24px; background: var(--ss-bg-muted); border-radius: var(--ss-radius-pill); overflow: hidden; }
+    .dash-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ss-brand), var(--ss-accent));
+      width: var(--w);
+      border-radius: var(--ss-radius-pill);
+      animation: dashGrow 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: left; transform: scaleX(0);
+    }
+    @keyframes dashGrow { to { transform: scaleX(1); } }
+    .dash-bar.d2 { animation-delay: 0.1s; }
+    .dash-bar.d3 { animation-delay: 0.2s; }
+    .dash-bar.d4 { animation-delay: 0.3s; }
+    .dash-pct { width: 36px; text-align: right; font-size: 0.8125rem; font-weight: 700; font-family: var(--ss-font-display); }
+    .response-toast {
+      position: absolute;
+      bottom: -16px; right: -16px;
+      background: var(--ss-text); color: #fff;
+      padding: 10px 14px; border-radius: 12px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.8125rem;
+      box-shadow: 0 12px 32px rgba(26,26,46,0.30);
+      z-index: 3;
+      animation: toastBob 3s ease-in-out infinite;
+    }
+    @keyframes toastBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .response-toast .toast-av { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--ss-brand), var(--ss-accent)); font-size: 0.6875rem; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: var(--ss-font-display); }
+    .response-toast strong { font-weight: 600; }
+
+    /* ==================== BUILT FOR EVERYONE ==================== */
+    .built-for {
+      padding: 120px 0;
+      background: var(--ss-bg-alt);
+    }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 64px; }
+    .section-head h2 { margin-bottom: 18px; }
+    .section-head p { font-size: 1.125rem; }
+    .audience-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .audience-card {
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      border-radius: var(--ss-radius-card);
+      padding: 40px 32px;
+      transition: transform 250ms ease, box-shadow 250ms ease;
+      position: relative; overflow: hidden;
+    }
+    .audience-card::before {
+      content: ""; position: absolute;
+      top: -50px; right: -50px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(175,44,255,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .audience-card:hover { transform: translateY(-4px); box-shadow: var(--ss-shadow-card-hover); }
+    .audience-tile {
+      width: 64px; height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--ss-brand), var(--ss-accent));
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      position: relative; z-index: 1;
+      box-shadow: 0 12px 24px rgba(175,44,255,0.25);
+    }
+    .audience-tile svg { width: 30px; height: 30px; }
+    .audience-card h3 { margin-bottom: 14px; font-size: 1.375rem; font-family: var(--ss-font-display); font-weight: 700; }
+    .audience-card p { color: var(--ss-text-muted); font-size: 0.9375rem; line-height: 1.7; }
+    .audience-stat {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 18px;
+      padding: 6px 12px;
+      background: var(--ss-brand-light);
+      color: var(--ss-brand);
+      font-size: 0.75rem; font-weight: 600;
+      border-radius: var(--ss-radius-pill);
+    }
+    .audience-cta-row { margin-top: 48px; text-align: center; }
+
+    /* ==================== TESTIMONIALS ==================== */
+    .testimonials { padding: 120px 0; }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 24px;
+    }
+    .testimonial {
+      background: #fff;
+      border: 1px solid var(--ss-border);
+      border-radius: var(--ss-radius-card);
+      padding: 32px;
+      display: flex; flex-direction: column;
+      gap: 20px;
+      transition: all 250ms ease;
+    }
+    .testimonial.feature {
+      background: linear-gradient(135deg, var(--ss-brand), var(--ss-brand-dark));
+      color: #fff;
+      border-color: transparent;
+      position: relative; overflow: hidden;
+    }
+    .testimonial.feature::before {
+      content: ""; position: absolute;
+      top: -30%; right: -10%;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,157,0.4), transparent 70%);
+    }
+    .testimonial.feature .testimonial-quote { color: #fff; font-size: 1.125rem; position: relative; z-index: 1; }
+    .testimonial.feature .author-name { color: #fff; }
+    .testimonial.feature .author-role { color: rgba(255,255,255,0.75); }
+    .testimonial.feature .author-avatar { background: rgba(255,255,255,0.2); }
+    .testimonial:hover { transform: translateY(-4px); box-shadow: var(--ss-shadow-card-hover); }
+    .quote-mark {
+      font-family: var(--ss-font-display);
+      font-size: 2.5rem; font-weight: 800;
+      color: var(--ss-brand);
+      line-height: 1; opacity: 0.4;
+    }
+    .testimonial.feature .quote-mark { color: rgba(255,255,255,0.6); opacity: 1; }
+    .testimonial-stars { color: var(--ss-brand); font-size: 0.9375rem; letter-spacing: 2px; }
+    .testimonial.feature .testimonial-stars { color: #fff; }
+    .testimonial-quote { font-size: 1rem; color: var(--ss-text); line-height: 1.7; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; margin-top: auto; position: relative; z-index: 1; }
+    .author-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--ss-brand), var(--ss-accent));
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ss-font-display); font-weight: 700; font-size: 1rem;
+    }
+    .author-name { font-weight: 600; font-size: 0.9375rem; color: var(--ss-text); line-height: 1.3; }
+    .author-role { font-size: 0.8125rem; color: var(--ss-text-subtle); }
+
+    /* ==================== FAQ ==================== */
+    .faq-section { padding: 120px 0; background: var(--ss-bg-alt); }
+    .faq-wrap { max-width: 800px; margin: 0 auto; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--ss-border);
+      border-radius: var(--ss-radius-card);
+      margin-bottom: 16px; overflow: hidden;
+      transition: box-shadow 200ms ease;
+    }
+    .faq-item:hover { box-shadow: var(--ss-shadow-card); }
+    .faq-q {
+      width: 100%; text-align: left;
+      padding: 22px 28px;
+      font-family: var(--ss-font-display); font-weight: 600;
+      font-size: 1.0625rem; color: var(--ss-text);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: transparent; border: none; cursor: pointer;
+    }
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--ss-brand-light); color: var(--ss-brand);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 250ms ease;
+      font-size: 1.25rem; line-height: 1; font-weight: 600;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 300ms ease, padding 300ms ease; padding: 0 28px; }
+    .faq-item.open .faq-a { max-height: 260px; padding: 0 28px 24px; }
+    .faq-a p { color: var(--ss-text-muted); font-size: 0.9375rem; line-height: 1.7; }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 1024px) {
+      .demo-stage { grid-template-columns: 180px 1fr 180px; }
+      .phone { width: 180px; }
+      .phone-screen { min-height: 320px; padding: 12px; }
+      .ps-qr { width: 110px; height: 110px; }
+      .stat-badge.b1 { transform: translateX(-200%); }
+      .stat-badge.b2 { transform: translateX(100%); }
+    }
+    @media (max-width: 980px) {
+      .feature-grid { grid-template-columns: 1fr; gap: 48px; }
+      .feature-grid.reverse .feature-text { order: 1; }
+      .feature-grid.reverse .feature-visual { order: 2; }
+      .nav-arrow.prev { left: 8px; }
+      .nav-arrow.next { right: 8px; }
+      .nav-arrow { width: 44px; height: 44px; }
+      .stage { padding: 28px; min-height: 520px; }
+      .demo { inset: 28px; }
+      .ic-grid { grid-template-columns: repeat(2, 1fr); }
+      .dash-card { margin-left: 0; }
+      .demo-stage { grid-template-columns: 1fr; gap: 32px; max-width: 540px; margin: 0 auto; }
+      .phone { width: 200px; margin: 0 auto; transform: none !important; animation: none; }
+      .laptop-wrap { margin: 0; }
+      .flow-line { display: none; }
+      .stat-badge { display: none; }
+      .audience-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .hero { padding: 80px 0 40px; }
+      .hero-demo { padding: 30px 0 70px; }
+      .intro, .feature-block, .seven, .faq-section, .built-for, .testimonials { padding: 70px 0; }
+      .counter-name { min-width: 0; font-size: 0.9375rem; }
+      .counter-line { width: 36px; }
+      .pills { gap: 8px; }
+      .pill { padding: 8px 14px; font-size: 0.8125rem; }
+      .stage { padding: 22px; min-height: 580px; border-radius: 20px; }
+      .demo { inset: 22px; }
+      .demo-q { font-size: 0.9375rem; }
+      .ot-grid { grid-template-columns: 1fr; }
+      .sl-stats { grid-template-columns: 1fr; }
+      .nav-arrow.prev { left: 4px; }
+      .nav-arrow.next { right: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="hero-orbs">
+      <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+      <span class="orb o4"></span><span class="orb o5"></span><span class="orb o6"></span>
+    </div>
+    <div class="container">
+      <h1>Live Poll Maker to Turn Any Presentation Into an <span class="accent">Interactive Experience</span> in Seconds</h1>
+      <p>From classrooms to boardrooms, Slideasy's Live Polling tool gives every presenter the tools to run live polls, collect instant responses, and keep every session moving.</p>
+      <a href="#" class="btn">
+        Create a Free Live Poll
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== HERO DEMO VISUAL ==================== -->
+  <section class="hero-demo">
+    <div class="container">
+      <div class="demo-stage-wrap">
+        <div class="demo-stage">
+
+          <!-- Phone left: joining -->
+          <div class="phone left">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ps-join">
+                <div class="ps-join-label">Join at</div>
+                <div class="ps-join-url">slideasy.io/join</div>
+                <div class="ps-qr">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="ps-code">4827</div>
+                <div class="ps-code-label">Enter this code</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laptop center: live results -->
+          <div class="laptop-wrap">
+            <div class="flow-line l1"></div>
+            <div class="flow-line l2"></div>
+
+            <div class="stat-badge b1">
+              <div class="stat-emoji">🎯</div>
+              <div class="stat-text">
+                <strong>312 joined</strong>
+                <small>in 2 minutes</small>
+              </div>
+            </div>
+            <div class="stat-badge b2">
+              <div class="stat-emoji">⚡</div>
+              <div class="stat-text">
+                <strong>Live updates</strong>
+                <small>real-time</small>
+              </div>
+            </div>
+
+            <div class="laptop">
+              <div class="laptop-bar">
+                <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                <span class="addr">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 014 4v3h1a3 3 0 013 3v9a3 3 0 01-3 3H7a3 3 0 01-3-3v-9a3 3 0 013-3h1V5a4 4 0 014-4zm0 2a2 2 0 00-2 2v3h4V5a2 2 0 00-2-2z"/></svg>
+                  slideasy.io/p/4827
+                </span>
+              </div>
+              <div class="laptop-body">
+                <div class="lp-poll-head">
+                  <span class="lp-tag"><span class="dot"></span> Live poll</span>
+                  <span class="lp-count">312 responses</span>
+                </div>
+                <div class="lp-q">How are you feeling about today's session?</div>
+                <div class="lp-rows">
+                  <div class="lp-row">
+                    <span class="lp-label">🔥 Pumped</span>
+                    <div class="lp-bar-wrap"><div class="lp-bar" data-pct="68"></div></div>
+                    <span class="lp-pct">68%</span>
+                  </div>
+                  <div class="lp-row">
+                    <span class="lp-label">🙂 Curious</span>
+                    <div class="lp-bar-wrap"><div class="lp-bar" data-pct="22"></div></div>
+                    <span class="lp-pct">22%</span>
+                  </div>
+                  <div class="lp-row">
+                    <span class="lp-label">😅 Nervous</span>
+                    <div class="lp-bar-wrap"><div class="lp-bar" data-pct="7"></div></div>
+                    <span class="lp-pct">7%</span>
+                  </div>
+                  <div class="lp-row">
+                    <span class="lp-label">🤔 Unsure</span>
+                    <div class="lp-bar-wrap"><div class="lp-bar" data-pct="3"></div></div>
+                    <span class="lp-pct">3%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="laptop-base"></div>
+          </div>
+
+          <!-- Phone right: voting -->
+          <div class="phone right">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ps-vote">
+                <div class="ps-vote-q">How are you feeling about today's session?</div>
+                <div class="ps-vote-opt tap">
+                  <span class="ps-vote-dot"></span>
+                  🔥 Pumped
+                </div>
+                <div class="ps-vote-opt">
+                  <span class="ps-vote-dot"></span>
+                  🙂 Curious
+                </div>
+                <div class="ps-vote-opt">
+                  <span class="ps-vote-dot"></span>
+                  😅 Nervous
+                </div>
+                <div class="ps-vote-opt">
+                  <span class="ps-vote-dot"></span>
+                  🤔 Unsure
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTRO ==================== -->
+  <section class="intro">
+    <div class="container">
+      <h2>Everything you need to run a live poll. Nothing you don't.</h2>
+      <p class="lead">Live polling that engages your audience, gives you real clarity, and works for every question, feedback, and decision in the room.</p>
+    </div>
+  </section>
+
+  <!-- ==================== TAKE CONTROL ==================== -->
+  <section class="feature-block">
+    <div class="container">
+      <div class="feature-grid">
+        <div class="feature-text">
+          <h3>Take control of what the room sees</h3>
+          <p>Show results across all slides or hold them back. Let your audience respond anonymously or with their name. Every setting is yours to configure.</p>
+        </div>
+        <div class="feature-visual">
+          <div class="ctrl-card">
+            <div class="ctrl-header">
+              <span class="ctrl-title">Poll settings</span>
+              <span class="ctrl-tag"><span class="dot"></span> Live</span>
+            </div>
+            <div class="ctrl-list">
+              <div class="ctrl-row on" onclick="this.classList.toggle('on')">
+                <div class="ctrl-label">
+                  <div class="ctrl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </div>
+                  Show results across all slides
+                </div>
+                <div class="toggle"></div>
+              </div>
+              <div class="ctrl-row" onclick="this.classList.toggle('on')">
+                <div class="ctrl-label">
+                  <div class="ctrl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </div>
+                  Hold results back from audience
+                </div>
+                <div class="toggle"></div>
+              </div>
+              <div class="ctrl-row on" onclick="this.classList.toggle('on')">
+                <div class="ctrl-label">
+                  <div class="ctrl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </div>
+                  Anonymous responses
+                </div>
+                <div class="toggle"></div>
+              </div>
+              <div class="ctrl-row" onclick="this.classList.toggle('on')">
+                <div class="ctrl-label">
+                  <div class="ctrl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                  </div>
+                  Responses with name
+                </div>
+                <div class="toggle"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEVEN WAYS ==================== -->
+  <section class="seven">
+    <div class="container">
+      <div class="seven-head">
+        <h3>Seven ways to ask a question</h3>
+        <p>Word clouds. Multiple choice. Open text. Image choice. Sliders. Static slides. Every format is there because some questions need more than four options, and your audience deserves to answer in a way that actually makes sense.</p>
+      </div>
+
+      <div class="showcase">
+        <div class="showcase-counter">
+          <span class="counter-num" id="counterNum">01</span>
+          <span class="counter-line" id="counterLine"></span>
+          <span class="counter-total">07</span>
+          <span class="counter-name" id="counterName">Word Clouds</span>
+        </div>
+
+        <div class="stage">
+          <button class="nav-arrow prev" id="prevBtn" aria-label="Previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="nav-arrow next" id="nextBtn" aria-label="Next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <!-- Demo 1: Word Clouds -->
+          <div class="demo active" data-name="Word Clouds">
+            <div class="demo-head">
+              <span class="demo-q">What's one word for today's session?</span>
+              <span class="demo-live"><span class="dot"></span> 248 responses</span>
+            </div>
+            <div class="wc-canvas">
+              <span class="wc-word" style="font-size:3rem; top:30%; left:36%; color:var(--ss-brand); animation-delay:0s">Focused</span>
+              <span class="wc-word" style="font-size:1.875rem; top:8%; left:14%; color:var(--ss-accent); animation-delay:0.3s">Energising</span>
+              <span class="wc-word" style="font-size:2.25rem; top:62%; left:8%; color:var(--ss-brand); animation-delay:0.6s">Inspired</span>
+              <span class="wc-word" style="font-size:1.375rem; top:12%; right:18%; color:var(--ss-accent); animation-delay:0.9s">Clear</span>
+              <span class="wc-word" style="font-size:2.5rem; top:55%; right:8%; color:var(--ss-brand); animation-delay:1.2s">Confident</span>
+              <span class="wc-word" style="font-size:1.25rem; top:82%; left:38%; color:var(--ss-accent); animation-delay:1.5s">Engaged</span>
+              <span class="wc-word" style="font-size:1.125rem; top:80%; right:24%; color:var(--ss-brand); animation-delay:1.8s">Aligned</span>
+              <span class="wc-word" style="font-size:1.5rem; top:38%; right:30%; color:var(--ss-accent); animation-delay:2.1s">Curious</span>
+              <span class="wc-word" style="font-size:1rem; top:4%; left:48%; color:var(--ss-brand); animation-delay:2.4s">Ready</span>
+            </div>
+          </div>
+
+          <!-- Demo 2: Multiple Choice -->
+          <div class="demo" data-name="Multiple Choice">
+            <div class="demo-head">
+              <span class="demo-q">Which direction should we ship first?</span>
+              <span class="demo-live"><span class="dot"></span> 312 votes</span>
+            </div>
+            <div class="mc-list">
+              <div class="mc-opt lead" style="--w: 58%"><div class="mc-letter">A</div><div class="mc-label">Faster onboarding flow</div><div class="mc-pct">58%</div></div>
+              <div class="mc-opt" style="--w: 22%"><div class="mc-letter">B</div><div class="mc-label">Better integrations</div><div class="mc-pct">22%</div></div>
+              <div class="mc-opt" style="--w: 14%"><div class="mc-letter">C</div><div class="mc-label">Mobile app polish</div><div class="mc-pct">14%</div></div>
+              <div class="mc-opt" style="--w: 6%"><div class="mc-letter">D</div><div class="mc-label">Reporting upgrades</div><div class="mc-pct">6%</div></div>
+            </div>
+          </div>
+
+          <!-- Demo 3: Open Text -->
+          <div class="demo" data-name="Open Text">
+            <div class="demo-head">
+              <span class="demo-q">What's the one thing you'd change about meetings?</span>
+              <span class="demo-live"><span class="dot"></span> 47 responses</span>
+            </div>
+            <div class="ot-grid">
+              <div class="ot-card"><div class="ot-text">"Half should have been an email. The other half should have been longer."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 18</span></div></div>
+              <div class="ot-card"><div class="ot-text">"More polls like this one. Honest feedback is rare in this company."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 14</span></div></div>
+              <div class="ot-card"><div class="ot-text">"Stop scheduling them at 9am Monday."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 11</span></div></div>
+              <div class="ot-card"><div class="ot-text">"Decisions, not status updates."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 9</span></div></div>
+              <div class="ot-card"><div class="ot-text">"Set a clear agenda before we start."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 7</span></div></div>
+              <div class="ot-card"><div class="ot-text">"Less people in the room, more in the doc."</div><div class="ot-meta"><span>Anonymous</span><span class="heart">♥ 5</span></div></div>
+            </div>
+          </div>
+
+          <!-- Demo 4: Image Choice -->
+          <div class="demo" data-name="Image Choice">
+            <div class="demo-head">
+              <span class="demo-q">Which cover concept feels strongest?</span>
+              <span class="demo-live"><span class="dot"></span> 184 votes</span>
+            </div>
+            <div class="ic-grid">
+              <div class="ic-card win"><div class="ic-img a">🎨</div><div class="ic-bar-wrap"><div class="ic-bar" style="--w:48%"></div></div><div class="ic-count">88 votes · 48%</div></div>
+              <div class="ic-card"><div class="ic-img b">✨</div><div class="ic-bar-wrap"><div class="ic-bar" style="--w:27%"></div></div><div class="ic-count">50 votes · 27%</div></div>
+              <div class="ic-card"><div class="ic-img c">🌈</div><div class="ic-bar-wrap"><div class="ic-bar" style="--w:16%"></div></div><div class="ic-count">29 votes · 16%</div></div>
+              <div class="ic-card"><div class="ic-img d">🔮</div><div class="ic-bar-wrap"><div class="ic-bar" style="--w:9%"></div></div><div class="ic-count">17 votes · 9%</div></div>
+            </div>
+          </div>
+
+          <!-- Demo 5: Sliders -->
+          <div class="demo" data-name="Sliders">
+            <div class="demo-head">
+              <span class="demo-q">How ready are we for next month's launch?</span>
+              <span class="demo-live"><span class="dot"></span> 156 responses</span>
+            </div>
+            <div class="sl-block">
+              <div class="sl-scale">
+                <div class="sl-track"></div>
+                <div class="sl-marks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="sl-thumb" id="slThumb" style="left: 76%"></div>
+              </div>
+              <div class="sl-labels">
+                <span>Not at all</span><span>Somewhat</span><span>Very ready</span>
+              </div>
+              <div class="sl-stats">
+                <div class="sl-stat-card">
+                  <div class="sl-stat-label">Team average</div>
+                  <div class="sl-stat-val">7.6 / 10</div>
+                </div>
+                <div class="sl-stat-card">
+                  <div class="sl-stat-label">Distribution</div>
+                  <div class="sl-bars">
+                    <span style="height:18%"></span>
+                    <span style="height:22%"></span>
+                    <span style="height:30%"></span>
+                    <span style="height:45%"></span>
+                    <span style="height:62%"></span>
+                    <span style="height:80%" class="tall"></span>
+                    <span style="height:95%" class="tall"></span>
+                    <span style="height:70%" class="tall"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo 6: Static Slides -->
+          <div class="demo" data-name="Static Slides">
+            <div class="ss-slide">
+              <span class="ss-page-num">04 / 12</span>
+              <span class="ss-eyebrow">Chapter Two</span>
+              <h2 class="ss-title">The room is paying attention again. <strong>Now what?</strong></h2>
+              <p class="ss-body">Some slides aren't questions. They're context, story, or transition. Slideasy keeps your static content in the same deck — same fonts, same flow, no switching tools mid-presentation.</p>
+            </div>
+          </div>
+
+          <!-- Demo 7: Q&A -->
+          <div class="demo" data-name="Q&amp;A">
+            <div class="demo-head">
+              <span class="demo-q">Ask anything. Upvote the questions that matter.</span>
+              <span class="demo-live"><span class="dot"></span> 12 questions</span>
+            </div>
+            <div class="qa-list">
+              <div class="qa-item top">
+                <div class="qa-votes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 14 12 8 18 14"/></svg>
+                  <strong>47</strong>
+                </div>
+                <div class="qa-text">
+                  <p>How does the new pricing affect existing customers on the legacy plan?</p>
+                  <div class="qa-meta">Anonymous · 2m ago</div>
+                </div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-votes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 14 12 8 18 14"/></svg>
+                  <strong>23</strong>
+                </div>
+                <div class="qa-text">
+                  <p>What's the timeline for the EU data residency rollout?</p>
+                  <div class="qa-meta">Anonymous · 5m ago</div>
+                </div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-votes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 14 12 8 18 14"/></svg>
+                  <strong>18</strong>
+                </div>
+                <div class="qa-text">
+                  <p>Will the team in Berlin be impacted by the reorganisation?</p>
+                  <div class="qa-meta">Anonymous · 8m ago</div>
+                </div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-votes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 14 12 8 18 14"/></svg>
+                  <strong>9</strong>
+                </div>
+                <div class="qa-text">
+                  <p>Can we get the slides shared after the session?</p>
+                  <div class="qa-meta">Sarah M. · 12m ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pills" id="pills">
+          <button class="pill active" data-idx="0">Word Clouds</button>
+          <button class="pill" data-idx="1">Multiple Choice</button>
+          <button class="pill" data-idx="2">Open Text</button>
+          <button class="pill" data-idx="3">Image Choice</button>
+          <button class="pill" data-idx="4">Sliders</button>
+          <button class="pill" data-idx="5">Static Slides</button>
+          <button class="pill" data-idx="6">Q&amp;A</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EASILY SHARE ==================== -->
+  <section class="feature-block">
+    <div class="container">
+      <div class="feature-grid reverse">
+        <div class="feature-text">
+          <h3>Easily share, get answers, and see results</h3>
+          <p>Share a link with anyone in the room, collect their responses as they come in, and watch the results appear on your dashboard in real time.</p>
+        </div>
+        <div class="feature-visual">
+          <div class="share-stack">
+            <div class="share-card">
+              <div class="share-qr">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="share-info">
+                <small>Join at</small>
+                <div class="share-link">slideasy.io/join</div>
+                <div class="share-code">4 8 2 7</div>
+              </div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-head">
+                <span class="dash-title">Live dashboard</span>
+                <span class="dash-counter"><span class="dot"></span> 312 connected</span>
+              </div>
+              <div class="dash-rows">
+                <div class="dash-row"><span class="dash-label">Option A</span><div class="dash-bar-wrap"><div class="dash-bar" style="--w:68%"></div></div><span class="dash-pct">68%</span></div>
+                <div class="dash-row"><span class="dash-label">Option B</span><div class="dash-bar-wrap"><div class="dash-bar d2" style="--w:22%"></div></div><span class="dash-pct">22%</span></div>
+                <div class="dash-row"><span class="dash-label">Option C</span><div class="dash-bar-wrap"><div class="dash-bar d3" style="--w:7%"></div></div><span class="dash-pct">7%</span></div>
+                <div class="dash-row"><span class="dash-label">Option D</span><div class="dash-bar-wrap"><div class="dash-bar d4" style="--w:3%"></div></div><span class="dash-pct">3%</span></div>
+              </div>
+              <div class="response-toast">
+                <div class="toast-av">JK</div>
+                <span><strong>James K.</strong> just voted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BUILT FOR EVERYONE ==================== -->
+  <section class="built-for">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for Everyone</h2>
+        <p>Anyone who presents to an audience and actually wants to know if it worked.</p>
+      </div>
+
+      <div class="audience-grid">
+        <div class="audience-card">
+          <div class="audience-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <h3>Educators &amp; Trainers</h3>
+          <p>Turn passive learning into active engagement. Use interactive presentations to check understanding in real-time, keep students focused, and gather honest feedback on what stuck and what didn't.</p>
+          <span class="audience-stat">📚 Trusted in 12,000+ classrooms</span>
+        </div>
+
+        <div class="audience-card">
+          <div class="audience-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <h3>Corporate &amp; Business Leaders</h3>
+          <p>Make meetings count. Run better icebreakers, collect team feedback, test alignment, and make faster decisions. Get honest input you can't get in a room full of people.</p>
+          <span class="audience-stat">💼 Used by teams at 800+ companies</span>
+        </div>
+
+        <div class="audience-card">
+          <div class="audience-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M7 11v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg>
+          </div>
+          <h3>Event Organizers &amp; Speakers</h3>
+          <p>Keep hundreds or thousands engaged from start to finish. Build real connection with large audiences. Run Q&amp;A sessions, polls, and quizzes that make events memorable and interactive.</p>
+          <span class="audience-stat">🎤 Powers 3,500+ events a month</span>
+        </div>
+      </div>
+
+      <div class="audience-cta-row">
+        <a href="#" class="btn btn-secondary">Explore all use cases →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TESTIMONIALS ==================== -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-head">
+        <h2>See why presenters and educators love Slideasy.</h2>
+        <p>From classrooms to boardrooms to stages, see how different presenters transformed their work with Slideasy.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial feature">
+          <div class="quote-mark">"</div>
+          <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+          <p class="testimonial-quote">My students went from politely nodding to actually arguing about the answers. The live polls turned a quiet classroom into the loudest 50 minutes of the week.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">SM</div>
+            <div>
+              <div class="author-name">Sarah Mendoza</div>
+              <div class="author-role">High School Teacher</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial">
+          <div class="quote-mark">"</div>
+          <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+          <p class="testimonial-quote">We finally know what the team actually thinks. The anonymous Q&amp;A surfaces the real questions that never make it past hierarchy. Game changer for our all-hands.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">DK</div>
+            <div>
+              <div class="author-name">Daniel Kim</div>
+              <div class="author-role">Head of People, SaaS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial">
+          <div class="quote-mark">"</div>
+          <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+          <p class="testimonial-quote">Ran a 600-person keynote with Slideasy. Word cloud lit up in real-time, audience laughed, then the chat went wild. The energy shifted instantly.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">PR</div>
+            <div>
+              <div class="author-name">Priya Raman</div>
+              <div class="author-role">Conference Speaker</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FAQ ==================== -->
+  <section class="faq-section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-wrap">
+        <div class="faq-item open">
+          <button class="faq-q" onclick="toggleFaq(this)">What is Live Polling?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>Live polling turns passive audiences into active participants by displaying real-time responses instantly on screen as everyone votes together, creating interactive conversations instead of one-way presentations.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Can I create a Poll for free?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>Yes, you can access all poll types with our free plan.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Can I use Live polls for large audiences and events?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>Yes! Slideasy supports unlimited participants on any plan, whether it's a small team meeting or a conference with 10,000+ attendees.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">What types of poll questions can I create?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>Slideasy supports multiple poll types including multiple Choice, Q&amp;A, word clouds, rating scales, image polls, online surveys and open-ended responses.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Can I collect anonymous responses?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>Yes, anonymous polling is built into Slideasy. Enabling anonymous mode removes participant identification, encouraging honest and candid feedback.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Do participants need an app or account to join?<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>No, participants can join instantly from any browser on their phone, tablet, or computer through link or QR code &mdash; no downloads or sign-ups required.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ===== Hero poll bars =====
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.lp-bar').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+      }, 400);
+    });
+
+    // ===== FAQ toggle =====
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // ===== Seven ways showcase =====
+    const demos = document.querySelectorAll('.demo');
+    const pills = document.querySelectorAll('.pill');
+    const counterNum = document.getElementById('counterNum');
+    const counterName = document.getElementById('counterName');
+    const counterLine = document.getElementById('counterLine');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slThumb = document.getElementById('slThumb');
+
+    const names = ['Word Clouds', 'Multiple Choice', 'Open Text', 'Image Choice', 'Sliders', 'Static Slides', 'Q&A'];
+    let current = 0;
+    let auto;
+
+    function setSlide(idx) {
+      current = (idx + demos.length) % demos.length;
+      demos.forEach((d, i) => d.classList.toggle('active', i === current));
+      pills.forEach((p, i) => p.classList.toggle('active', i === current));
+      counterNum.textContent = String(current + 1).padStart(2, '0');
+      counterName.textContent = names[current];
+      counterLine.style.setProperty('--cprog', ((current + 1) / 7 * 100) + '%');
+
+      if (current === 4 && slThumb) {
+        slThumb.style.left = '20%';
+        setTimeout(() => { slThumb.style.left = '76%'; }, 80);
+      }
+      if (current === 3) {
+        document.querySelectorAll('.ic-bar').forEach(b => {
+          const w = b.style.getPropertyValue('--w');
+          b.style.width = '0%';
+          setTimeout(() => { b.style.width = w; }, 80);
+        });
+      }
+    }
+
+    function next() { setSlide(current + 1); }
+    function prev() { setSlide(current - 1); }
+    function startAuto() { clearInterval(auto); auto = setInterval(next, 5000); }
+    function userInteract(fn) { return () => { fn(); clearInterval(auto); startAuto(); }; }
+
+    nextBtn.addEventListener('click', userInteract(next));
+    prevBtn.addEventListener('click', userInteract(prev));
+    pills.forEach((p, i) => p.addEventListener('click', userInteract(() => setSlide(i))));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') userInteract(prev)();
+      if (e.key === 'ArrowRight') userInteract(next)();
+    });
+
+    const stage = document.querySelector('.stage');
+    let touchX = 0;
+    stage.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 50) {
+        if (dx < 0) userInteract(next)();
+        else userInteract(prev)();
+      }
+    }, { passive: true });
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) startAuto();
+        else clearInterval(auto);
+      });
+    }, { threshold: 0.3 });
+    obs.observe(document.querySelector('.showcase'));
+
+    counterLine.style.setProperty('--cprog', (1 / 7 * 100) + '%');
+  </script>
+</body>
+</html>
